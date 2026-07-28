@@ -27,7 +27,7 @@ export default function Home() {
   return (
     <>
       <TopNav />
-      <main className="mx-2 mt-16 mb-8 bg-marfim md:mx-3 md:mb-12">
+      <main className="mx-2 mt-20 mb-8 bg-marfim md:mx-3 md:mb-12">
         <header className="relative flex h-[70vh] min-h-125 items-center [clip-path:inset(0)] md:h-[85vh]">
           <div className="fixed inset-0">
             <Image
@@ -39,11 +39,19 @@ export default function Home() {
               className="object-cover"
             />
           </div>
-          <h1 className="relative px-6 font-script text-[clamp(3.5rem,13vw,13rem)] leading-[0.95] text-marfim drop-shadow-lg md:px-16 lg:px-24">
-            La Casa
-            <br />
-            Nostra
-          </h1>
+          <div className="relative px-6 md:px-16 lg:px-24">
+            <h1 className="font-script text-[clamp(3.5rem,13vw,13rem)] leading-[0.95] text-marfim drop-shadow-lg">
+              La Casa
+              <br />
+              Nostra
+            </h1>
+            <Link
+              href="/reservas"
+              className="btn-frame mt-10 inline-block px-8 py-4 font-nav text-sm font-semibold tracking-[0.2em] text-marfim drop-shadow transition-colors hover:text-marfim/65 focus-visible:text-marfim/65 focus-visible:outline-none"
+            >
+              RESERVAR UMA MESA
+            </Link>
+          </div>
         </header>
 
         <section className="bg-verde px-6 py-16 text-center text-marfim md:py-24">

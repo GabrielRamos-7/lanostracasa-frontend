@@ -8,7 +8,7 @@ export default function ContactSection() {
         <h2 className="font-script text-5xl md:text-6xl">Entre em contato</h2>
         <ul className="mt-8 space-y-4">
           {CONTATOS.map((contato) => (
-            <li key={contato.href} className="flex items-start gap-3">
+            <li key={contato.label} className="flex items-start gap-3">
               <svg
                 viewBox="0 0 20 20"
                 aria-hidden="true"

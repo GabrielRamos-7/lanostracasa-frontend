@@ -8,6 +8,7 @@
 
   --font-script: var(--font-great-vibes);
   --font-sans: var(--font-raleway);
+  --font-nav: var(--font-josefin);
 }
 
 @layer base {
@@ -17,3 +18,62 @@
     color: var(--color-verde);
   }
 }
+
+/*
+ * Bracketed button frame. Two 1px rules run across the top and bottom, inset
+ * from each end, and stepped brackets close the left and right edges — the
+ * vertical line sits inset at the corners and steps outward through the middle.
+ * The brackets are SVG masks painted with currentColor, so the frame follows
+ * the text colour instead of being locked to one value.
+ */
+.btn-frame {
+  position: relative;
+}
+
+.btn-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0 7px;
+  border-top: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  pointer-events: none;
+}
+
+.btn-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: currentColor;
+  --bracket-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7.0019 52.0962' preserveAspectRatio='none'%3E%3Cpath d='M6.5019,0v5.9962H.5v40.0801h6.0019v6.0199' fill='none' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E");
+  --bracket-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7.0019 52.0962' preserveAspectRatio='none'%3E%3Cpath d='M.5,52.0962v-5.9962h6.0019V6.0199H.5V0' fill='none' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E");
+  -webkit-mask:
+    var(--bracket-l) no-repeat 0 50% / 8px 100%,
+    var(--bracket-r) no-repeat 100% 50% / 8px 100%;
+  mask:
+    var(--bracket-l) no-repeat 0 50% / 8px 100%,
+    var(--bracket-r) no-repeat 100% 50% / 8px 100%;
+}
+
+/* Add to your global CSS */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+

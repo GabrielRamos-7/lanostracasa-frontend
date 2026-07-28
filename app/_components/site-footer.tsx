@@ -35,7 +35,7 @@ export default function SiteFooter() {
           <p className="font-script text-4xl md:text-5xl">La Casa Nostra</p>
           <ul className="flex gap-3">
             {REDES.map((rede) => (
-              <li key={rede.href}>
+              <li key={rede.label}>
                 <Link
                   href={rede.href}
                   aria-label={rede.label}
@@ -59,7 +59,7 @@ export default function SiteFooter() {
 
         <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-marfim/70">
           {CONTATOS.map((contato) => (
-            <li key={contato.href}>
+            <li key={contato.label}>
               <Link
                 href={contato.href}
                 className="flex items-center gap-2 transition-colors hover:text-marfim"
