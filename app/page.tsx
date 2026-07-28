@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import ContactSection from "./_components/contact-section";
+import SiteFooter from "./_components/site-footer";
 import TopNav from "./_components/top-nav";
 
 const MENU_CARDS = [
@@ -27,15 +28,17 @@ export default function Home() {
     <>
       <TopNav />
       <main className="mx-2 mt-16 mb-8 bg-marfim md:mx-3 md:mb-12">
-        <header className="relative flex h-[70vh] min-h-125 items-center md:h-[85vh]">
-          <Image
-            src="/banner-home.jpg"
-            alt="Tagliatelle ao molho de tomate em uma frigideira rústica"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
+        <header className="relative flex h-[70vh] min-h-125 items-center [clip-path:inset(0)] md:h-[85vh]">
+          <div className="fixed inset-0">
+            <Image
+              src="/banner-home.jpg"
+              alt="Tagliatelle ao molho de tomate em uma frigideira rústica"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover"
+            />
+          </div>
           <h1 className="relative px-6 font-script text-[clamp(3.5rem,13vw,13rem)] leading-[0.95] text-marfim drop-shadow-lg md:px-16 lg:px-24">
             La Casa
             <br />
@@ -65,8 +68,9 @@ export default function Home() {
             />
           </div>
         </section>
-
-        <section className="grid gap-8 px-6 pb-20 md:grid-cols-2 md:gap-12 md:px-12 md:pb-32">
+        <ContactSection />
+        <section className="grid gap-8 px-6 pb-20 md:grid-cols-2 md:gap-12 md:px-12 md:pb-32 ">
+         
           {MENU_CARDS.map((card) => (
             <Link
               key={card.href}
@@ -80,7 +84,6 @@ export default function Home() {
                 sizes="(min-width: 768px) min(50vw, 50rem), 100vw"
                 className={`${card.position} object-cover grayscale transition-[filter,transform] duration-1000 group-hover:grayscale-0 group-focus-visible:grayscale-0`}
               />
-              {/* Scrim keeps the caption legible over either photo */}
               <div className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-black/60 to-transparent" />
               <span className="relative block pt-14 text-center text-marfim">
                 <span className="block font-script text-5xl md:text-6xl">
@@ -94,9 +97,9 @@ export default function Home() {
             </Link>
           ))}
         </section>
-
-        <ContactSection />
       </main>
+
+      <SiteFooter />
     </>
   );
 }
