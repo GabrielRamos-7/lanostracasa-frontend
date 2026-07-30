@@ -20,6 +20,21 @@
 }
 
 /*
+ * Evenly spaced round dots, the same technique the reference site uses for its
+ * rules. A CSS `dotted` border would render squares instead.
+ */
+.dotted-rule {
+  height: 2px;
+  background: radial-gradient(
+      circle,
+      currentColor 0,
+      currentColor 0.75px,
+      transparent 0.95px
+    )
+    repeat-x 0 50% / 5px 2px;
+}
+
+/*
  * Bracketed button frame. Two 1px rules run across the top and bottom, inset
  * from each end, and stepped brackets close the left and right edges — the
  * vertical line sits inset at the corners and steps outward through the middle.

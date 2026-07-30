@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CollapsingBar from "./collapsing-bar";
 import FleurDeLis from "./fleur-de-lis";
 import HoverDetails from "./hover-details";
 
@@ -33,6 +34,10 @@ function MenuLinks() {
 export default function TopNav() {
   return (
     <nav className="fixed inset-x-0 top-0 z-50 border-b-2 border-verde bg-marfim/90 font-nav font-semibold text-verde backdrop-blur-sm">
+      <CollapsingBar>
+        <div className="dotted-rule mx-auto w-13/14 text-verde" />
+      </CollapsingBar>
+
       <div className="relative mx-auto flex h-20 max-w-[110rem] items-center justify-between px-4 md:px-12">
         <Link
           href="/"
@@ -85,7 +90,7 @@ export default function TopNav() {
               <path d="M3 6h18M3 12h18M3 18h18" />
             </svg>
           </summary>
-          <ul className="absolute inset-x-0 top-20 border-b-2 border-verde bg-marfim px-4 py-3">
+          <ul className="absolute inset-x-0 top-full border-b-2 border-verde bg-marfim px-4 py-3">
             <li>
               <Link href="/" className={item}>
                 HOME
