@@ -3,9 +3,11 @@ import CollapsingBar from "./collapsing-bar";
 import FleurDeLis from "./fleur-de-lis";
 import HoverDetails from "./hover-details";
 
+/* Slugs come from slugify() over the category names the API returns */
 const MENU_LINKS = [
-  { href: "/menu", label: "PRATOS" },
-  { href: "/menu#bebidas", label: "BEBIDAS" },
+  { href: "/menu?categoria=a-la-carte", label: "À LA CARTE" },
+  { href: "/menu?categoria=cafe-da-manha", label: "CAFÉ DA MANHÃ" },
+  { href: "/menu?categoria=vinhos-drinks", label: "VINHOS & DRINKS" },
 ];
 
 const item =
@@ -17,9 +19,9 @@ const centerItem =
   "relative block px-1 py-2.5 text-sm tracking-[0.2em] after:absolute after:inset-x-0 after:bottom-1 after:h-px after:origin-center after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:outline-none focus-visible:after:scale-x-100";
 const centerSummary = `${centerItem} flex cursor-pointer items-center gap-2 list-none group-open:after:scale-x-100 [&::-webkit-details-marker]:hidden`;
 
-/* Dropdown entries fade instead of filling with a background */
+/* Dropdown entries fill green, with a hairline that draws in from the left */
 const dropdownItem =
-  "block px-4 py-2.5 text-sm tracking-[0.2em] text-verde transition-colors hover:text-verde/55 focus-visible:text-verde/55 focus-visible:outline-none";
+  "relative block py-3 pl-8 pr-6 text-xs tracking-[0.28em] whitespace-nowrap text-verde/85 transition-colors duration-300 before:absolute before:left-4 before:top-1/2 before:h-px before:w-2.5 before:origin-left before:-translate-y-1/2 before:scale-x-0 before:bg-current before:transition-transform before:duration-300 hover:bg-verde hover:text-marfim hover:before:scale-x-100 focus-visible:bg-verde focus-visible:text-marfim focus-visible:outline-none focus-visible:before:scale-x-100";
 
 function MenuLinks() {
   return MENU_LINKS.map((link) => (
@@ -59,7 +61,7 @@ export default function TopNav() {
           <li>
             <HoverDetails className="group relative">
               <summary className={centerSummary}>
-                MENU
+               <Link href={"/menu"}> MENU</Link> 
                 <svg
                   viewBox="0 0 12 12"
                   aria-hidden="true"
@@ -71,9 +73,19 @@ export default function TopNav() {
                   <path d="m1 3.5 5 5 5-5" />
                 </svg>
               </summary>
-              <ul className="absolute left-0 min-w-44 border border-verde bg-marfim py-1">
-                <MenuLinks />
-              </ul>
+              {/* pt-4 keeps a hover bridge between the trigger and the card */}
+              <div className="absolute left-1/2 top-full z-10 -translate-x-1/2 animate-[dropdown-in_240ms_ease-out] pt-4">
+                <div className="border border-verde bg-marfim p-[5px] shadow-[0_22px_45px_-28px_rgba(32,60,36,0.9)]">
+                  {/* Inner hairline gives the card the double frame the site uses elsewhere */}
+                  <ul className="divide-y divide-verde/15 border border-verde/25 py-1">
+                    <MenuLinks />
+                  </ul>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="absolute left-1/2 top-3 h-2 w-2 -translate-x-1/2 rotate-45 border-l border-t border-verde bg-marfim"
+                />
+              </div>
             </HoverDetails>
           </li>
         </ul>
@@ -102,7 +114,7 @@ export default function TopNav() {
 
         <Link
           href="/reservas"
-          className="btn-frame px-8 py-3.5 text-sm tracking-[0.2em] transition-colors hover:text-verde/55 focus-visible:text-verde/55 focus-visible:outline-none"
+          className="btn-frame px-8 py-3.5 text-sm tracking-[0.2em] [--btn-fill:var(--color-verde)] [--btn-ink:var(--color-marfim)] focus-visible:outline-none"
         >
           RESERVAS
         </Link>

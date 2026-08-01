@@ -13,7 +13,7 @@ const PILARES = [
   },
   {
     title: "FOGO BAIXO",
-    body: "Molhos que cozinham por horas. Nunca com pressa.",
+    body: "Molhos que cozinham lentamente. Nunca com pressa.",
   },
   {
     title: "RECEITAS DE FAMÍLIA",
@@ -31,7 +31,7 @@ const MENU_CARDS = [
     position: "object-center",
   },
   {
-    href: "/menu#drinks",
+    href: "/menu?categoria=vinhos-drinks",
     src: "/home-menu-bw2.jpg",
     alt: "Vinho tinto sendo servido em uma taça",
     title: "Vinhos e Drinks",
@@ -66,7 +66,7 @@ export default function Home() {
             </h1>
             <Link
               href="/reservas"
-              className="btn-frame mt-10 inline-block px-8 py-4 font-nav text-sm font-semibold tracking-[0.2em] text-marfim drop-shadow transition-colors hover:text-marfim/65 focus-visible:text-marfim/65 focus-visible:outline-none"
+              className="btn-frame mt-10 inline-block px-8 py-4 font-nav text-sm font-semibold tracking-[0.2em] text-marfim drop-shadow [--btn-fill:var(--color-marfim)] [--btn-ink:var(--color-verde)] focus-visible:outline-none"
             >
               RESERVAR UMA MESA
             </Link>
