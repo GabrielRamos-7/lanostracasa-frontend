@@ -1,56 +1,69 @@
-import Link from "next/link";
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import type { MouseEvent } from "react";
 import { slugify } from "../../_lib/slug";
-
-export type MenuItem = {
-  id: number;
-  name: string;
-  description: string | null;
-  price: number;
-  imageUrl: string | null;
-};
-
-/** A course within a menu. A null name means the items carry no heading. */
-export type Subcategory = {
-  id: number;
-  name: string | null;
-  items: MenuItem[];
-};
-
-export type Category = {
-  id: number;
-  name: string;
-  imageUrl: string | null;
-  subcategories: Subcategory[];
-};
+import type { Category } from "../_lib/web-menu";
 
 const tab =
   "font-nav text-sm font-semibold tracking-[0.2em] uppercase border-b pb-1.5 transition-colors";
 
-export default function MenuBoard({
-  categories,
-  active,
-}: {
-  categories: Category[];
-  active: Category;
-}) {
+/*
+ * The API sends every category and item in a single response, so switching tabs
+ * needs no network at all. pushState updates the URL and Next syncs it back
+ * through useSearchParams, which keeps deep links and back/forward working
+ * without a server round trip.
+ */
+export default function MenuBoard({ categories }: { categories: Category[] }) {
+  const searchParams = useSearchParams();
+  const categoria = searchParams.get("categoria");
+
+  /* Unknown or missing ?categoria falls back to the first menu */
+  const active =
+    categories.find((item) => slugify(item.name) === categoria) ??
+    categories[0];
+
+  if (!active) return null;
+
   const named = active.subcategories.filter((section) => section.name);
+
+  function selectCategory(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    /* Leave modified clicks alone so "open in new tab" still works */
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    window.history.pushState(null, "", href);
+  }
 
   return (
     <>
       <nav className="mt-12 flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
-        {categories.map((category) => (
-          <Link
-            key={category.id}
-            href={`/menu?categoria=${slugify(category.name)}`}
-            className={`${tab} ${
-              category.id === active.id
-                ? "border-verde text-verde"
-                : "border-transparent text-verde/55 hover:text-verde"
-            }`}
-          >
-            {category.name}
-          </Link>
-        ))}
+        {categories.map((category) => {
+          const href = `/menu?categoria=${slugify(category.name)}`;
+
+          return (
+            <a
+              key={category.id}
+              href={href}
+              onClick={(event) => selectCategory(event, href)}
+              className={`${tab} ${
+                category.id === active.id
+                  ? "border-verde text-verde"
+                  : "border-transparent text-verde/55 hover:text-verde"
+              }`}
+            >
+              {category.name}
+            </a>
+          );
+        })}
       </nav>
 
       <h2 className="mt-16 text-center font-script text-[clamp(2.75rem,7vw,4.5rem)] leading-none text-bordo">

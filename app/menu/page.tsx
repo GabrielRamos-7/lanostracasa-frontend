@@ -1,34 +1,22 @@
+import { Suspense } from "react";
 import FleurDeLis from "../_components/fleur-de-lis";
 import SiteFooter from "../_components/site-footer";
 import TopNav from "../_components/top-nav";
-import { slugify } from "../_lib/slug";
 import "dotenv/config";
-import MenuBoard, { type Category } from "./_components/menu-board";
+import MenuBoard from "./_components/menu-board";
+import { webMenuSchema } from "./_lib/web-menu";
 
 const WEB_MENU_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/menu/webMenu`;
 
-export default async function MenuPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ categoria?: string }>;
-}) {
-  const [{ categoria }, response] = await Promise.all([
-    searchParams,
-    fetch(WEB_MENU_URL),
-  ]);
+export default async function MenuPage() {
+  const response = await fetch(WEB_MENU_URL);
 
-
-
-  
   if (!response.ok) {
     throw new Error(`Falha ao carregar o cardápio (${response.status})`);
   }
 
-  const categories: Category[] = await response.json();
-  /* Unknown or missing ?categoria falls back to the first menu */
-  const active =
-    categories.find((item) => slugify(item.name) === categoria) ??
-    categories[0];
+  /* Typed because it was verified, not because it was asserted */
+  const categories = webMenuSchema.parse(await response.json());
 
   return (
     <>
@@ -49,7 +37,10 @@ export default async function MenuPage({
           </div>
         </header>
 
-        {active && <MenuBoard categories={categories} active={active} />}
+        {/* MenuBoard reads the active menu from useSearchParams */}
+        <Suspense fallback={null}>
+          <MenuBoard categories={categories} />
+        </Suspense>
       </main>
 
       <SiteFooter />
