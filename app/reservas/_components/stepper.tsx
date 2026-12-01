@@ -46,7 +46,7 @@ export default function Stepper({
 }) {
   return (
     <div className="border-t border-verde/20 px-4 py-7 first:border-t-0">
-      <p className="text-center font-nav text-xs font-semibold uppercase tracking-[0.28em] text-verde/55">
+      <p className="text-center font-nav text-xs uppercase tracking-[0.28em] text-verde/55">
         {label}
       </p>
       <div className="mt-4 flex items-center justify-center gap-5 md:gap-8">
@@ -56,7 +56,7 @@ export default function Stepper({
           onClick={onPrev}
           disabled={!canPrev}
         />
-        <span className="min-w-[11rem] text-center font-script text-3xl leading-tight text-bordo md:min-w-[16rem] md:text-4xl">
+        <span className="min-w-[11rem] text-center font-script text-4xl leading-tight text-verde md:min-w-[16rem] md:text-5xl">
           {value}
         </span>
         <StepArrow

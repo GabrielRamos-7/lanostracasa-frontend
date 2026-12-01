@@ -90,7 +90,7 @@ export default function DetailsStep({
       
       {alternatives.length > 0 && (
         <div className="mt-8 text-center">
-          <p className="font-nav text-xs font-semibold uppercase tracking-[0.28em] text-verde/55">
+          <p className="font-nav text-xs uppercase tracking-[0.28em] text-verde/55">
             Horários livres por perto
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
@@ -100,7 +100,7 @@ export default function DetailsStep({
                 key={alternative}
                 type="button"
                 onClick={() => onSlotChange(alternative)}
-                className="border border-verde bg-verde/10 px-6 py-3 font-script text-3xl leading-none text-verde transition-colors hover:bg-verde hover:text-marfim focus-visible:bg-verde focus-visible:text-marfim focus-visible:outline-none"
+                className="border border-verde bg-verde/10 px-6 py-3 font-display text-2xl font-light uppercase leading-none text-verde transition-colors hover:bg-verde hover:text-marfim focus-visible:bg-verde focus-visible:text-marfim focus-visible:outline-none"
               >
                 {formatSlot(alternative)}
               </button>

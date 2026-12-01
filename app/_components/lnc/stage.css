@@ -1,0 +1,213 @@
+/*
+ * "Stage" layout shared by the menu and reservation pages, ported from new-design/menu-prototype/assets/styles.css.
+ *
+ * On desktop the page is a fixed 1536px wide stage that is scaled to the window width (the prototype does it
+ * with transform + JS; here `zoom` does it from CSS alone, so the server-rendered page already has the right
+ * size and its height follows the content). Below 1025px there is no stage: the same pieces stack in a
+ * fluid column, which the prototype leaves undefined.
+ * Class names carry an st- prefix so they cannot collide with the homepage's lnc- ones.
+ */
+
+.st-wrap {
+  --st-bg: #fffff0;
+  --st-green: #203c24;
+  --st-bordo: #6b1f2e;
+  --st-card: color-mix(in srgb, #203c24 9%, #fffff0);
+  --st-card-hover: color-mix(in srgb, #203c24 15%, #fffff0);
+  --st-ink: #203c24;
+  --st-grey: rgba(32, 60, 36, 0.38);
+  --st-line: rgba(32, 60, 36, 0.5);
+  --st-head: Marcellus, serif;
+  --st-display: "Cormorant Garamond", serif;
+  /* the design system's rem for the bar above (see lnc.css); sets how much room the fixed header needs */
+  --hr: 0.5208333333vw;
+
+  position: relative;
+  /* its own width, minus the scrollbar, is what the stage is scaled to */
+  container-type: inline-size;
+  overflow-x: clip;
+  padding-top: 6.2vw;
+  font-family: var(--st-head);
+  color: var(--st-ink);
+}
+@media only screen and (min-width: 767.98px) and (max-width: 1025px) { .st-wrap { --hr: 1.302086vw; } }
+@media only screen and (max-width: 767.98px) { .st-wrap { --hr: 2.564105vw; } }
+
+.st-stage {
+  /* unitless ratio of the wrapper width to the 1536px the stage is drawn at */
+  --s: tan(atan2(100cqw, 1536px));
+  position: relative;
+  width: 1536px;
+  display: flow-root;
+  zoom: var(--s);
+}
+
+/* ---------- left column ---------- */
+.st-menus { position: absolute; left: 24px; top: 14px; width: 416px; }
+.st-menus__title {
+  font-family: var(--st-display); font-weight: 400; font-size: 26px; line-height: 28px;
+  text-transform: uppercase; color: var(--st-green); letter-spacing: .01em;
+}
+.st-menus__note {
+  margin-top: 18px; max-width: 360px; font-family: var(--st-head); font-size: 14px; line-height: 1.5;
+  color: rgba(32, 60, 36, 0.75);
+}
+.st-acc { position: absolute; left: 0; top: 94px; width: 416px; }
+.st-acc__item { border-bottom: 1px dotted var(--st-line); }
+.st-acc__head {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  height: 33.6px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .01em;
+  background: none; border: 0; cursor: pointer; text-align: left; color: inherit; font-family: inherit;
+  transition: height .4s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+.st-acc__item.is-open:not(.is-closing) .st-acc__head { height: 48px; }
+.st-acc__icon { position: relative; width: 22px; height: 22px; color: var(--st-line); transition: color .2s; }
+.st-acc__icon svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.st-acc__icon i::before, .st-acc__icon i::after {
+  content: ""; position: absolute; left: 50%; top: 50%; background: currentColor;
+  width: 7px; height: 1px; transform: translate(-50%, -50%); transition: transform .25s;
+}
+.st-acc__icon i::after { transform: translate(-50%, -50%) rotate(90deg); }
+.st-acc__item.is-open:not(.is-closing) .st-acc__icon i::before { transform: translate(-50%, -50%) rotate(45deg); }
+.st-acc__item.is-open:not(.is-closing) .st-acc__icon i::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.st-acc__head:hover .st-acc__icon { color: var(--st-green); }
+
+.st-acc__list { display: none; padding: 0 0 16px 14px; overflow: hidden; list-style: none; margin: 0; }
+.st-acc__item.is-open .st-acc__list { display: block; }
+.st-acc__list a {
+  display: block; height: 24px; line-height: 24px; font-size: 15px; text-transform: uppercase;
+  color: var(--st-grey); letter-spacing: .005em; transition: color .2s; text-decoration: none;
+}
+.st-acc__list a:hover { color: var(--st-bordo); }
+.st-acc__list a.is-active { color: var(--st-green); }
+
+/* ---------- green panel ---------- */
+.st-panel { position: absolute; left: 461px; top: 14px; width: 495px; height: 495px; background: var(--st-green); color: #fff; }
+.st-panel__frame { position: absolute; left: 12px; top: 12px; width: 471px; height: 471px; color: var(--st-bg); opacity: .85; }
+.st-panel__body { position: absolute; left: 50%; top: 50%; width: 176px; transform: translate(-50%, -50%); margin-top: -2px; }
+.st-panel__title {
+  font-family: var(--st-display); font-weight: 300; font-size: 36px; line-height: 1.1; text-transform: uppercase;
+  color: var(--st-bg); text-align: left; white-space: nowrap; margin: 0 0 0 -1px;
+}
+.st-panel__hours { margin: 20px 0 20px; font-family: var(--st-head); font-size: 13px; line-height: 14.5px; text-align: center; }
+.st-panel__hours span { display: block; white-space: nowrap; }
+.st-panel__link {
+  display: flex; align-items: center; justify-content: space-between; height: 32px;
+  border-bottom: 1px dotted rgba(241, 230, 198, .7); color: var(--st-bg);
+  font-size: 13.5px; text-transform: uppercase; letter-spacing: .005em; transition: opacity .2s; text-decoration: none;
+}
+.st-panel__link svg { width: 22px; height: 6px; transition: transform .25s; }
+.st-panel__link:hover svg { transform: translateX(4px); }
+.st-panel__link:hover { opacity: .85; }
+
+/* ---------- photo: one layer per menu, cross-fading ---------- */
+.st-photo { position: absolute; left: 956px; top: 14px; width: 495px; height: 495px; overflow: hidden; background: #1b1b19; }
+.st-photo__layer { position: absolute; inset: 0; opacity: 0; transition: opacity .7s cubic-bezier(0.645, 0.045, 0.355, 1); }
+.st-photo__layer.is-active { opacity: 1; }
+.st-photo__layer img { object-fit: cover; }
+
+/* ---------- floating ---------- */
+.st-cookie {
+  --k: tan(atan2(100vw, 1536px));
+  position: fixed; left: 0; bottom: 0; width: calc(47px * var(--k)); height: calc(47px * var(--k)); background: var(--st-green); color: #fff; z-index: 5;
+  clip-path: polygon(0 0, 100% 100%, 0 100%); transition: filter .2s; border: 0; cursor: pointer;
+}
+.st-cookie svg { position: absolute; left: calc(6px * var(--k)); bottom: calc(5px * var(--k)); width: calc(16px * var(--k)); height: calc(16px * var(--k)); }
+.st-cookie:hover { filter: brightness(1.15); }
+.st-chat {
+  --k: tan(atan2(100vw, 1536px));
+  position: fixed; right: calc(10px * var(--k)); bottom: calc(14px * var(--k)); width: calc(38px * var(--k)); height: calc(38px * var(--k)); border-radius: 50%; z-index: 5;
+  background: var(--st-bg); color: var(--st-green); border: 1px solid var(--st-line); display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .12); transition: transform .2s; cursor: pointer; padding: 0;
+}
+.st-chat svg { width: 50%; height: 50%; }
+.st-chat:hover { transform: scale(1.06); }
+
+/* ---------- menu section (under the green panel and photo) ---------- */
+.st-carte { position: relative; margin: 552px 0 0 461px; width: 990px; padding-bottom: 70px; }
+.st-carte__head { display: flex; align-items: center; gap: 22px; }
+.st-carte__head::before, .st-carte__head::after { content: ""; flex: 1; border-top: 1px dotted var(--st-line); }
+.st-carte__head h2, .st-carte__head h3 {
+  font-family: var(--st-display); font-weight: 400; font-size: 25px; line-height: 1.2; text-transform: uppercase;
+  color: var(--st-green); letter-spacing: .02em; white-space: nowrap; margin: 0;
+}
+.st-carte__intro {
+  max-width: 740px; margin: 22px auto 0; text-align: center; font-family: var(--st-head);
+  font-size: 13.5px; line-height: 1.6; color: rgba(32, 60, 36, 0.75);
+}
+.st-carte__cat { margin-top: 64px; scroll-margin-top: calc(9vw / var(--s, 1)); } /* zoom scales lengths, so undo it for a viewport-based margin */
+.st-carte__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 26px; }
+.st-dish {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  padding: 14px 18px; min-height: 74px; background: var(--st-card); transition: background-color .2s;
+}
+.st-dish:hover { background: var(--st-card-hover); }
+.st-dish h4 { font-family: var(--st-head); font-weight: 400; font-size: 13.5px; line-height: 1.25; text-transform: uppercase; letter-spacing: .04em; margin: 0; }
+.st-dish p { margin: 7px 0 0; font-family: var(--st-head); font-size: 13px; line-height: 1.3; color: var(--st-ink); }
+.st-dish__price { margin-top: 9px; font-family: var(--st-head); font-size: 12.5px; color: var(--st-bordo); }
+.st-carte__empty { margin-top: 48px; text-align: center; font-size: 14px; color: rgba(32, 60, 36, 0.7); }
+
+/* the list swaps when a menu is chosen */
+@keyframes st-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.st-swap { animation: st-rise .55s cubic-bezier(0.215, 0.61, 0.355, 1) both; }
+
+/* ---------- tablet and phone: no scaled stage, the same pieces in a fluid column ---------- */
+@media only screen and (max-width: 1025px) {
+  .st-wrap { padding-top: calc(11.5 * var(--hr)); }
+  .st-stage {
+    zoom: 1; width: auto; display: grid; grid-template-columns: 1fr;
+    padding: 0 clamp(16px, 4.5vw, 40px) 8px; column-gap: 0;
+  }
+  .st-menus, .st-acc, .st-panel, .st-photo { position: relative; left: auto; top: auto; }
+  .st-menus { width: auto; padding-top: 12px; }
+  .st-menus__title { font-size: clamp(24px, 4.4vw, 32px); line-height: 1.1; }
+  .st-acc { width: auto; margin-top: 26px; }
+  .st-panel { width: 100%; height: auto; aspect-ratio: 1 / 1; margin-top: 30px; }
+  .st-panel__frame { inset: 12px; left: 12px; top: 12px; width: calc(100% - 24px); height: calc(100% - 24px); }
+  .st-photo { width: 100%; height: auto; aspect-ratio: 1 / 1; }
+  .st-carte { margin: 44px 0 0; width: auto; padding-bottom: 40px; }
+  .st-carte__head h2, .st-carte__head h3 { white-space: normal; text-align: center; font-size: clamp(20px, 3.6vw, 25px); }
+  .st-carte__head { gap: 14px; }
+  .st-carte__grid { grid-template-columns: repeat(2, 1fr); }
+  .st-carte__cat { margin-top: 48px; scroll-margin-top: 20vw; }
+  .st-cookie { --k: 1; }
+  .st-chat { --k: 1; }
+}
+@media only screen and (min-width: 700px) and (max-width: 1025px) {
+  .st-stage { grid-template-columns: 1fr 1fr; }
+  .st-menus, .st-acc, .st-carte { grid-column: 1 / -1; }
+  .st-panel { grid-column: 1; margin-top: 30px; }
+  .st-photo { grid-column: 2; margin-top: 30px; }
+}
+@media only screen and (max-width: 699px) {
+  .st-panel, .st-photo { max-width: 560px; justify-self: center; }
+}
+@media only screen and (max-width: 640px) {
+  .st-carte__grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-photo__layer { transition: none; }
+  .st-swap { animation: none; }
+}
+
+/* ---------- reservation page: opening hours in the left column, centred card for single messages ---------- */
+.st-hours { position: absolute; left: 0; top: 94px; width: 416px; }
+.st-hours__period { border-bottom: 1px dotted var(--st-line); padding: 0 0 16px; }
+.st-hours__period + .st-hours__period { margin-top: 0; }
+.st-hours__title {
+  display: flex; align-items: center; height: 33.6px; margin: 0; font-family: var(--st-head);
+  font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .01em;
+}
+.st-hours__period:first-child .st-hours__title { height: 48px; }
+.st-hours__line {
+  display: flex; justify-content: space-between; gap: 16px; margin: 0; padding-left: 14px;
+  font-size: 15px; line-height: 24px; text-transform: uppercase; color: rgba(32, 60, 36, 0.75);
+}
+.st-hours__line dd { margin: 0; text-align: right; }
+.st-solo { position: relative; width: 560px; margin: 90px auto 0; padding-bottom: 70px; }
+
+@media only screen and (max-width: 1025px) {
+  .st-hours { position: relative; top: auto; width: auto; margin-top: 26px; }
+  .st-solo { width: auto; max-width: 560px; margin: 28px auto 0; padding-bottom: 40px; }
+}

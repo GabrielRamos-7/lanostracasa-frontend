@@ -17,8 +17,8 @@ export default function Confirmation({
   return (
     <div className="mx-auto mt-14 max-w-xl border border-verde/25 px-6 py-14 text-center md:px-12">
       <FleurDeLis className="mx-auto h-6 w-6 text-verde/50" />
-      <h2 className="mt-6 font-script text-5xl text-bordo">Quase lá</h2>
-      <p className="mt-5 font-nav text-xs font-semibold uppercase tracking-[0.25em] text-verde/70">
+      <h2 className="mt-6 font-display text-5xl font-light uppercase text-verde">Quase lá</h2>
+      <p className="mt-5 font-nav text-xs uppercase tracking-[0.25em] text-verde/70">
         {summary}
       </p>
       <p className="mx-auto mt-6 max-w-sm text-sm leading-relaxed text-verde/70">

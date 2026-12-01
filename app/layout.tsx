@@ -21,7 +21,7 @@ const josefinSans = Josefin_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "La Casa Nostra | Restaurante Italiano",
+  title: "La Nostra Casa | Restaurante Italiano",
   description:
     "Ingredientes de qualidade para manter a rica história, tradição e autenticidade da culinária italiana.",
 };

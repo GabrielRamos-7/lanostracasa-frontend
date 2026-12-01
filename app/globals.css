@@ -9,6 +9,8 @@
   --font-script: var(--font-great-vibes);
   --font-sans: var(--font-raleway);
   --font-nav: var(--font-josefin);
+  /* Light display serif for large headings (loaded by the shared page chrome) */
+  --font-display: "Cormorant Garamond", serif;
 }
 
 @layer base {

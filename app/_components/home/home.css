@@ -1,0 +1,753 @@
+/* Homepage only: loader, hero, sections. Shared chrome lives in ../lnc/lnc.css */
+
+/* ======================================================================
+   loader
+   ====================================================================== */
+
+/* ---------------------------------------------------------------- loader */
+/* the page is held still while the loader runs (set from markup, so it also holds before hydration) */
+html:has(.lnc-page[data-load="first-loading"]), html:has(.lnc-page[data-load="first-leaving"]),
+html:has(.lnc-page[data-load="first-loading"]) body, html:has(.lnc-page[data-load="first-leaving"]) body { overflow: hidden; }
+
+/* sits under the header (z 110) as in the design system: on desktop the header's own logo,
+   scaled up in the centre during data-load="first-loading", is the loader's logo */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform 0.7s var(--nh-ease);
+}
+#loader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--nh-verde);
+  border: solid var(--nh-marfim);
+  border-width: 0 var(--nh-frame);
+}
+.lnc-page[data-load="first-leaving"] #loader,
+.lnc-page[data-load="first-done"] #loader { transform: translateY(-100%); }
+.lnc-page[data-load="first-done"] #loader { visibility: hidden; }
+
+.loader-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6rem;
+  color: var(--nh-marfim);
+  transition: opacity 0.4s ease;
+}
+.lnc-page[data-load="first-leaving"] .loader-inner { opacity: 0; }
+
+.loader-title {
+  margin: 0;
+  font-family: var(--font-great-vibes), "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(3.2rem, 8vw, 6rem);
+  line-height: 1;
+}
+/* desktop: the header logo plays this part (design system: .loader-logo is no-desktop) */
+@media only screen and (min-width: 1025.1px) {
+  .loader-title { display: none; }
+  .loading-progressbar { margin-top: 6rem; }
+}
+.loading-progressbar {
+  position: relative;
+  width: 9rem;
+  height: 1px;
+  background: color-mix(in srgb, var(--nh-marfim) 25%, transparent);
+  overflow: hidden;
+}
+.loading-progressbar span {
+  position: absolute;
+  inset: 0;
+  background: var(--nh-marfim);
+  transform-origin: left;
+  transform: scaleX(var(--percentage, 0));
+}
+
+
+
+/* ======================================================================
+   hero.css
+   ====================================================================== */
+
+/*
+ * Hero, rebuilt on the Tastavents design system's banner (#intro-slider):
+ *   - full-height slider that cross-fades between photos (1.65s, one every ~6.6s)
+ *   - dark scrim over the photos, photos slightly enlarged so the scroll parallax never shows an edge
+ *   - a small portrait card per slide, centred near the top, that eases in from a larger scale
+ *   - a thin progress line above the card that fills while a slide is showing
+ *   - the title block centred low in the frame, rising a little faster than the photo on scroll
+ * Kept from La Nostra Casa: the cursive title, the green / ivory colours and the bracketed
+ * "Reservar uma mesa" button (.btn-frame), unchanged.
+ */
+
+.lnc-hero {
+  /* the design system's rem, scaled to the viewport (same breakpoints as css/lnc-nav.css) */
+  --hr: 0.5208333333vw;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  /* taller than the screen: the title block sits at the bottom of this, so on arrival only its tip shows
+     and the rest rises into view as you scroll */
+  height: calc(140vh - var(--nh-frame, 0.5rem));
+  height: calc(140svh - var(--nh-frame, 0.5rem));
+  min-height: calc(68 * var(--hr));          /* design system: min-height 68rem */
+  overflow: hidden;
+  text-align: center;
+  background: var(--nh-verde, #203c24);
+}
+@media only screen and (min-width: 767.98px) and (max-width: 1025px) { .lnc-hero { --hr: 1.302086vw; } }
+@media only screen and (max-width: 767.98px) { .lnc-hero { --hr: 2.564105vw; } }
+
+/* ------------------------------------------------------------ slider */
+.lnc-slider { position: absolute; inset: 0; }
+.lnc-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.65s ease;
+}
+.lnc-slide.is-active { opacity: 1; z-index: 1; }
+
+.lnc-slide-bg { position: absolute; inset: 0; overflow: hidden; }
+.lnc-slide-bg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* scale(1.1) is the design system's; --bg-py is the scroll parallax, set from js/main.js */
+  transform: translate3d(0, var(--bg-py, 0px), 0) scale(1.1);
+  will-change: transform;
+}
+
+/* portrait card */
+.lnc-slide-card {
+  position: absolute;
+  top: calc(18.7 * var(--hr));
+  left: 50%;
+  width: calc(25.9 * var(--hr));
+  aspect-ratio: 1 / 1.4981;
+  border-radius: calc(0.8 * var(--hr));
+  overflow: hidden;
+  background: var(--nh-verde, #203c24);
+  opacity: 0;
+  transform: translate(-50%, calc(8 * var(--hr)));
+  transition: opacity 1.2s cubic-bezier(0.215, 0.61, 0.355, 1), transform 1.2s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.lnc-slide-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.2);
+  opacity: 0;
+  transition: transform 0.8s cubic-bezier(0.215, 0.61, 0.355, 1), opacity 0.8s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.lnc-slide.is-active .lnc-slide-card img {
+  transform: scale(1);
+  opacity: 1;
+  transition: transform 1.4s cubic-bezier(0.215, 0.61, 0.355, 1), opacity 0.2s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.lnc-page[data-load="first-leaving"] .lnc-slide-card,
+.lnc-page[data-load="first-done"] .lnc-slide-card { opacity: 1; transform: translate(-50%, 0); }
+.lnc-page[data-load="first-leaving"] .lnc-slide-card { transition-delay: 0.5s; }
+
+@media only screen and (max-width: 767.98px) {
+  .lnc-slide-card { width: calc(24 * var(--hr)); top: calc(22.5% + 1.5 * var(--hr)); }
+}
+
+/* scrim: the design system darkens its slides with a flat 40% layer */
+.lnc-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(32, 60, 36, 0.4);
+  pointer-events: none;
+}
+/* the card sits above the scrim, as in the design system (the scrim belongs to the photo only) */
+.lnc-slide-card { z-index: 3; }
+
+/* ------------------------------------------------------------ progress line */
+.lnc-progress {
+  position: absolute;
+  top: calc(17.5 * var(--hr));
+  left: 50%;
+  z-index: 4;
+  width: calc(25.9 * var(--hr));
+  height: max(2px, calc(0.15 * var(--hr)));
+  background: rgba(255, 255, 255, 0.5);
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.lnc-page[data-load="first-leaving"] .lnc-progress,
+.lnc-page[data-load="first-done"] .lnc-progress { opacity: 1; }
+.lnc-progress span {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.lnc-progress.start span { animation: lnc-progress 5s linear both; }
+.lnc-progress.leave span { animation: lnc-progress-leave 1s linear both; }
+@keyframes lnc-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes lnc-progress-leave {
+  from { transform-origin: right; transform: scaleX(1); }
+  to { transform-origin: right; transform: scaleX(0); }
+}
+@media only screen and (max-width: 767.98px) {
+  .lnc-progress { width: calc(24 * var(--hr)); top: 22.5%; }
+}
+
+/* ------------------------------------------------------------ title block */
+.lnc-hero-content {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: calc(146 * var(--hr));          /* design system: .container-title max-width 146rem */
+  padding: 0 1.5rem max(14vh, 4rem);   /* the design system keeps its title low in the frame */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.5rem, 4vh, 3rem);
+  transform: translate3d(0, var(--title-py, 0px), 0);
+  will-change: transform;
+}
+
+.lnc-hero-title {
+  margin: 0;
+  color: var(--color-marfim, #fffff0);
+  font-weight: 400;
+  /* design system sizes for the hero title (.fs--188): 18.8rem | 10rem | 4.6rem, in its viewport-scaled rem */
+  font-size: calc(18.8 * var(--hr));
+  line-height: 1;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+@media only screen and (min-width: 767.98px) and (max-width: 1025px) { .lnc-hero-title { font-size: calc(10 * var(--hr)); } }
+@media only screen and (max-width: 767.98px) { .lnc-hero-title { font-size: calc(4.6 * var(--hr)); } }
+
+/* the button sits 4vh lower than the title block (bottom padding above is 4vh smaller, this adds it back as space) */
+.lnc-hero-cta { margin-top: 4vh; }
+
+/* entrance once the loader is leaving: the title rises in, then the button */
+.lnc-hero-title,
+.lnc-hero-cta {
+  opacity: 0;
+  transform: translateY(2rem);
+  transition: opacity 0.9s cubic-bezier(0.215, 0.61, 0.355, 1), transform 0.9s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.lnc-page[data-load="first-leaving"] .lnc-hero-title,
+.lnc-page[data-load="first-done"] .lnc-hero-title,
+.lnc-page[data-load="first-leaving"] .lnc-hero-cta,
+.lnc-page[data-load="first-done"] .lnc-hero-cta {
+  opacity: 1;
+  transform: none;
+}
+.lnc-page[data-load="first-leaving"] .lnc-hero-title { transition-delay: 0.45s; }
+.lnc-page[data-load="first-leaving"] .lnc-hero-cta { transition-delay: 0.6s; }
+.lnc-page[data-load="first-done"] .lnc-hero-cta { transition-delay: 0.15s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lnc-slide { transition-duration: 0.01s; }
+  .lnc-slide-bg img { will-change: auto; }
+}
+
+
+/* ======================================================================
+   sections.css
+   ====================================================================== */
+
+/*
+ * Two pieces ported from the Tastavents design system:
+ *   1. the menu section (#cardapio), rebuilt on its "Veladas Mediterráneas" section (.horizontal-scroll):
+ *      display heading, three staggered cards that rise at different speeds, a giant marquee word
+ *      and a darkened photo drifting behind. On tablets and phones the cards scroll sideways.
+ *   2. the line-by-line text reveal (.split-words + slide-up2), used on the Tradição section.
+ * Sizes are the design system's, in its viewport-scaled rem (--hr). Colours are La Nostra Casa's.
+ */
+
+/* ============================================================ 1. menu section */
+.lnc-hs {
+  --hr: 0.5208333333vw;
+  --verde: #203c24;
+  --marfim: #fffff0;
+  position: relative;
+  overflow: hidden;
+  background: var(--verde);
+  color: var(--marfim);
+}
+@media only screen and (min-width: 767.98px) and (max-width: 1025px) { .lnc-hs { --hr: 1.302086vw; } }
+@media only screen and (max-width: 767.98px) { .lnc-hs { --hr: 2.564105vw; } }
+
+/* background photo with the design system's 40% darkening; drifts with the scroll (data-translate-y 60rem) */
+.lnc-hs-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.lnc-hs-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--verde);
+  opacity: 0.4;
+}
+.lnc-hs-bg-img {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100%;
+  transform: translate3d(0, var(--ty, 0px), 0);
+  will-change: transform;
+}
+@media only screen and (min-width: 768px) {
+  .lnc-hs-bg-img { top: calc(-60 * var(--hr)); height: calc(100% + 30 * var(--hr)); }
+}
+.lnc-hs-bg-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.lnc-hs-inner {
+  position: relative;
+  z-index: 5;
+  padding: calc(9.5 * var(--hr)) 0 calc(40 * var(--hr));
+}
+@media only screen and (max-width: 1025px) {
+  .lnc-hs-inner { padding: calc(5 * var(--hr)) 0 calc(15 * var(--hr)); }
+}
+
+.lnc-hs-title {
+  margin: 0 0 calc(6 * var(--hr));
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 100;
+  font-size: calc(7.2 * var(--hr));
+  line-height: 1.2em;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--marfim);
+}
+@media only screen and (min-width: 767.98px) and (max-width: 1025px) { .lnc-hs-title { font-size: calc(5 * var(--hr)); } }
+@media only screen and (max-width: 767.98px) { .lnc-hs-title { font-size: calc(4 * var(--hr)); } }
+.lnc-hs-title .lnc-line { display: block; }
+/* desktop: the design system leaves 40rem under its heading; the cards rise into that space as you scroll */
+@media only screen and (min-width: 1025.1px) { .lnc-hs-title { margin-bottom: calc(40 * var(--hr)); } }
+
+/* cards: three in a row, each offset lower (19rem, 38rem) and rising faster (-20 / -40 / -60rem) */
+.lnc-hs-list { list-style: none; margin: 0; }
+@media only screen and (min-width: 1025.1px) {
+  .lnc-hs-list {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 calc(16 * var(--hr));
+  }
+  .lnc-hs-item {
+    margin-top: calc(var(--offset, 0) * var(--hr));
+    transform: translate3d(0, var(--ty, 0px), 0);
+    will-change: transform;
+  }
+}
+/* tablets and phones: a sideways strip, as the design system turns this section into a horizontal scroll */
+@media only screen and (max-width: 1025px) {
+  .lnc-hs-scroll {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lnc-hs-scroll::-webkit-scrollbar { display: none; }
+  .lnc-hs-list { display: flex; flex-wrap: nowrap; padding: 0 calc(2.5 * var(--hr)); width: max-content; }
+  .lnc-hs-item { padding: 0 calc(2.5 * var(--hr)); scroll-snap-align: center; }
+}
+
+.lnc-card {
+  display: block;
+  width: calc(39.8 * var(--hr));
+  padding: calc(2.5 * var(--hr)) calc(1.3 * var(--hr)) calc(1 * var(--hr));
+  background: var(--marfim);
+  color: var(--verde);
+  text-decoration: none;
+}
+@media only screen and (max-width: 767.98px) { .lnc-card { width: calc(28.8 * var(--hr)); } }
+.lnc-card:focus-visible { outline: 2px solid var(--marfim); outline-offset: 4px; }
+
+.lnc-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+.lnc-card-title {
+  font-family: Marcellus, serif;
+  font-weight: 400;
+  font-size: calc(1.8 * var(--hr));
+  line-height: 1.4em;
+  text-transform: uppercase;
+}
+@media only screen and (max-width: 1025px) { .lnc-card-title { font-size: calc(1.4 * var(--hr)); } }
+.lnc-card-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(4.5 * var(--hr));
+  height: calc(4.5 * var(--hr));
+}
+@media only screen and (max-width: 1025px) { .lnc-card-icon { width: calc(3.6 * var(--hr)); height: calc(3.6 * var(--hr)); } }
+.lnc-card-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.2;
+}
+.lnc-card-icon svg { width: calc(2 * var(--hr)); height: calc(2 * var(--hr)); opacity: 0.5; }
+.lnc-card-text {
+  display: block;
+  width: 100%;
+  padding: calc(2.5 * var(--hr)) calc(3 * var(--hr)) calc(2.5 * var(--hr)) 0;
+  font-family: Marcellus, serif;
+  font-size: calc(1.6 * var(--hr));
+  line-height: 1.2em;
+}
+@media only screen and (max-width: 767.98px) {
+  .lnc-card-text { font-size: calc(1.4 * var(--hr)); padding: calc(0.5 * var(--hr)) calc(3 * var(--hr)) calc(1.5 * var(--hr)) 0; }
+}
+
+.lnc-card-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: calc(0.2 * var(--hr));
+  overflow: hidden;
+}
+.lnc-card-img::after { content: ""; display: block; padding-top: 131.721%; }
+.lnc-card-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.lnc-card:hover .lnc-card-img img, .lnc-card:focus-visible .lnc-card-img img { transform: scale(1.05); }
+
+/* giant marquee word behind the cards */
+.lnc-marquee-wrapper {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(40 * var(--hr));
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media only screen and (max-width: 1025px) { .lnc-marquee-wrapper { bottom: calc(5.8 * var(--hr)); } }
+.lnc-marquee-trigger { pointer-events: auto; }
+.lnc-marquee {
+  display: flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  will-change: transform;
+}
+.lnc-marquee-item {
+  display: block;
+  padding-right: calc(10 * var(--hr));
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 100;
+  font-size: calc(86.6 * var(--hr));
+  line-height: 0.8em;
+  text-transform: uppercase;
+  color: var(--marfim);
+}
+@media only screen and (min-width: 767.98px) and (max-width: 1025px) { .lnc-marquee-item { font-size: calc(28 * var(--hr)); } }
+@media only screen and (max-width: 767.98px) { .lnc-marquee-item { font-size: calc(22.2 * var(--hr)); } }
+
+/* ============================================================ 2. line reveal (design system .split-words) */
+/* only hidden once the script has split the text, so nothing is lost without JavaScript */
+.lnc-split-ready .lnc-mask {
+  display: block;
+  clip-path: inset(0 -50vw);        /* clips above and below only: a line a pixel wider than the column is never cut at the side */
+  padding: 0.6ch 0;
+  margin: -0.7ch 0;
+}
+.lnc-split-ready .lnc-mask > span {
+  display: inline-block;
+  white-space: nowrap;              /* each line was measured as one line; it must stay one line */
+  opacity: 0;
+  transform: translateY(110%) rotate(1deg);
+}
+/* after a resize the lines are re-measured without replaying the animation */
+.lnc-split-ready.lnc-static .lnc-mask > span { opacity: 1; transform: none; animation: none; }
+.lnc-split-ready.lnc-in .lnc-mask > span {
+  animation: lnc-slide-up2 1.4s cubic-bezier(0.645, 0.045, 0.355, 1) both;
+  animation-delay: calc(var(--i, 0) * 48ms);
+}
+@keyframes lnc-slide-up2 {
+  0% { opacity: 0; transform: translateY(110%) rotate(1deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lnc-split-ready .lnc-mask > span { opacity: 1; transform: none; }
+  .lnc-split-ready.lnc-in .lnc-mask > span { animation: none; }
+}
+
+/* ============================================================ 3. kitchen / ingredients section */
+/* From the design system's "Nuestra Cocina" (.section-nuestra-cocina), without the side carousels:
+   a numbered label, a large display heading that overlaps the top of a wide photo, a centred paragraph
+   and two buttons. Sizes are the design system's, in its viewport-scaled rem. */
+.lnc-nc {
+  --hr: 0.5208333333vw;
+  --verde: #203c24;
+  --marfim: #fffff0;
+  position: relative;
+  background: #1D1D1B;              /* the design system's --black-1, the dark grey of its "Nuestra Cocina" section */
+  color: var(--marfim);
+  text-align: center;
+}
+@media only screen and (min-width: 767.98px) and (max-width: 1025px) { .lnc-nc { --hr: 1.302086vw; } }
+@media only screen and (max-width: 767.98px) { .lnc-nc { --hr: 2.564105vw; } }
+
+.lnc-nc-inner {
+  padding: calc(16 * var(--hr)) calc(2 * var(--hr)) calc(20 * var(--hr));   /* taller than the design system's 9.5 / 15, for more air */
+}
+@media only screen and (max-width: 767.98px) {
+  .lnc-nc-inner { padding-top: calc(5 * var(--hr)); padding-bottom: calc(10 * var(--hr)); }
+}
+
+.lnc-nc-label {
+  margin: 0 0 calc(8 * var(--hr));
+  font-family: Marcellus, serif;
+  font-weight: 400;
+  font-size: calc(1.2 * var(--hr));
+  line-height: 1.2em;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.lnc-nc-num { display: inline-block; margin-right: calc(3 * var(--hr)); }
+
+.lnc-nc-title {
+  position: relative;
+  z-index: 5;
+  display: inline-block;
+  width: 88%;                         /* Cormorant Garamond runs wider than Ivy Presto Display, so the column is wider too */
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 100;
+  font-size: calc(11.6 * var(--hr));
+  line-height: 1em;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--marfim);
+}
+@media only screen and (min-width: 767.98px) and (max-width: 1025px) { .lnc-nc-title { font-size: calc(6 * var(--hr)); width: 90%; } }
+@media only screen and (max-width: 767.98px) { .lnc-nc-title { font-size: calc(4 * var(--hr)); width: 100%; } }
+
+/* wide photo, set below the heading (the design system pulls it up under the heading; here the heading clears it) */
+.lnc-nc-banner {
+  position: relative;
+  z-index: 0;
+  width: calc(109.4 * var(--hr));
+  max-width: 100%;
+  margin: calc(8 * var(--hr)) auto 0;
+  border-radius: calc(0.2 * var(--hr));
+  overflow: hidden;
+}
+.lnc-nc-banner::after { content: ""; display: block; padding-top: 29.068%; }
+.lnc-nc-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 55%;
+}
+@media only screen and (max-width: 767.98px) {
+  .lnc-nc-banner { width: calc(100% - 3 * var(--hr)); margin-top: calc(5 * var(--hr)); }
+  .lnc-nc-banner::after { padding-top: 60.005%; }
+}
+
+.lnc-nc-text {
+  width: 33.3333%;
+  margin: 0 auto;
+  padding: calc(10 * var(--hr)) calc(3.5 * var(--hr)) 0;
+  box-sizing: content-box;
+  font-family: Marcellus, serif;
+  font-weight: 400;
+  font-size: calc(1.8 * var(--hr));
+  line-height: 1.4em;
+  color: var(--marfim);
+}
+.lnc-nc-text p { margin: 0 0 calc(2.4 * var(--hr)); }
+.lnc-nc-text p:last-child { margin-bottom: 0; }
+@media only screen and (min-width: 767.98px) and (max-width: 1025px) { .lnc-nc-text { width: 66%; } }
+@media only screen and (max-width: 767.98px) { .lnc-nc-text { width: auto; padding: calc(3.5 * var(--hr)) calc(2 * var(--hr)) 0; font-size: 1.5rem; } }
+
+/* the two buttons use the hero button's shape (.btn-frame) */
+.lnc-nc-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: calc(9 * var(--hr));
+}
+@media only screen and (max-width: 767.98px) { .lnc-nc-buttons { margin-top: calc(5 * var(--hr)); } }
+
+/* ============================================================ 4. "Menu Excepcional" */
+/* From the design system's "V Menú Excepcional" (.section-menu-excepcional). On desktop the section is 300vh tall and
+   its stage is pinned for the whole of it: five photo cards sit stacked on the left; as you scroll, four of them slide
+   out to the right in steps while the dark menu card glides in from the far right and its content fades up.
+   On tablets and phones the cards stack with small offsets and rise in one after another, and the menu card follows. */
+.lnc-me {
+  --hr: 0.5208333333vw;
+  --verde: #203c24;
+  --marfim: #fffff0;
+  position: relative;
+  background: var(--marfim);
+  color: var(--verde);
+  overflow-x: clip;                  /* clip, not hidden: hidden would turn the section into a scroll container and break the pin */
+}
+@media only screen and (min-width: 767.98px) and (max-width: 1025px) { .lnc-me { --hr: 1.302086vw; } }
+@media only screen and (max-width: 767.98px) { .lnc-me { --hr: 2.564105vw; } }
+
+.lnc-me-head { padding: calc(9 * var(--hr)) calc(1 * var(--hr)) calc(8 * var(--hr)); text-align: center; }
+@media only screen and (max-width: 1025px) { .lnc-me-head { padding: calc(6.5 * var(--hr)) calc(1.5 * var(--hr)) calc(4 * var(--hr)); } }
+.lnc-me-label {
+  margin: 0 0 calc(8 * var(--hr));
+  font-family: Marcellus, serif;
+  font-weight: 400;
+  font-size: calc(1.2 * var(--hr));
+  line-height: 1.2em;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.lnc-me-num { display: inline-block; margin-right: calc(3 * var(--hr)); }
+.lnc-me-title {
+  width: 83.3333%;
+  margin: 0 auto;
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 100;
+  font-size: calc(11.6 * var(--hr));
+  line-height: 1.1em;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+@media only screen and (min-width: 767.98px) and (max-width: 1025px) { .lnc-me-title { font-size: calc(6 * var(--hr)); width: 90%; } }
+@media only screen and (max-width: 767.98px) { .lnc-me-title { font-size: calc(4 * var(--hr)); width: 100%; padding: 0 calc(5 * var(--hr)); } }
+
+.lnc-me-parent { position: relative; }
+.lnc-me-sticky { display: flex; flex-wrap: wrap; justify-content: space-between; }
+
+.lnc-gallery { position: relative; height: calc(100% - 1 * var(--hr)); display: flex; flex-wrap: nowrap; }
+.lnc-gitem {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: calc(0.4 * var(--hr));
+  background: var(--verde);
+}
+.lnc-gitem:first-child { position: relative; }
+.lnc-gitem::before { content: ""; display: block; width: 100%; padding-top: 128.85%; }
+.lnc-gitem img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.lnc-carta {
+  width: 100%;
+  background: #1d1d1b;               /* the design system's --black-1, the same dark grey as the Ingredientes section */
+  border-radius: calc(0.4 * var(--hr));
+  color: var(--marfim);
+}
+.lnc-carta-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.lnc-carta-icon { width: calc(8.3 * var(--hr)); height: calc(10.8 * var(--hr)); }
+.lnc-carta-icon svg { width: 100%; height: 100%; color: var(--marfim); fill: currentColor; opacity: 0.85; }
+.lnc-carta-text {
+  max-width: calc(49.1 * var(--hr));
+  margin: 0;
+  padding: calc(5 * var(--hr)) 0;
+  font-family: Marcellus, serif;
+  font-weight: 400;
+  font-size: calc(2.4 * var(--hr));
+  line-height: 1.1em;
+  color: var(--marfim);
+}
+.lnc-carta-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; }
+
+/* ---------- desktop: pinned stage, scroll-driven (js/main.js writes --x and --a) ---------- */
+@media only screen and (min-width: 1025.1px) {
+  .lnc-me-parent { height: 300vh; margin: 0 calc(-1 * 1rem); }
+  .lnc-me-sticky {
+    position: sticky;                /* the design system pins this stage with ScrollTrigger; sticky is the same hold */
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    padding: calc(12.8 * var(--hr)) 0 0;
+    box-sizing: border-box;
+  }
+  .lnc-me-col { min-width: calc(50% - 1rem); }
+  .lnc-gallery { height: calc(100% - 1rem); }
+  .lnc-gitem { width: calc(61.7 * var(--hr)); min-width: calc(61.7 * var(--hr)); max-height: 100%; min-height: 100%; transform: translate3d(var(--x, 0%), 0, 0); will-change: transform; }
+  .lnc-gitem:nth-child(1) { z-index: 5; }
+  .lnc-gitem:nth-child(2) { z-index: 4; --x: 14%; }
+  .lnc-gitem:nth-child(3) { z-index: 3; --x: 27%; }
+  .lnc-gitem:nth-child(4) { z-index: 2; --x: 40%; }
+  .lnc-gitem:nth-child(5) { z-index: 1; --x: 53%; }
+  .lnc-carta {
+    height: calc(100% - 1rem);
+    padding: calc(17 * var(--hr)) 0 calc(18 * var(--hr));
+    box-sizing: border-box;
+    transform: translate3d(var(--x, 0%), 0, 0);
+    will-change: transform;
+  }
+  .lnc-carta-inner { opacity: var(--a, 1); }
+}
+
+/* ---------- tablet / phone: stacked cards that rise in, menu card below ---------- */
+@media only screen and (max-width: 1025px) {
+  .lnc-me-col { width: 100%; overflow: hidden; }
+  .lnc-gallery { flex-wrap: wrap; height: auto; padding-bottom: calc(6 * var(--hr)); }
+  .lnc-gitem { left: 50%; width: calc(100% - 15 * var(--hr)); opacity: 0; transform: translate(-50%, calc(8 * var(--hr))); }
+  .lnc-gitem:first-child { position: relative; margin: 0 auto; left: auto; }
+  .lnc-gitem:nth-child(1) { z-index: 0; --pos-top: 0rem; }
+  .lnc-gitem:nth-child(2) { z-index: 1; --pos-top: 1.2rem; }
+  .lnc-gitem:nth-child(3) { z-index: 2; --pos-top: 2.4rem; }
+  .lnc-gitem:nth-child(4) { z-index: 3; --pos-top: 3.6rem; }
+  .lnc-gitem:nth-child(5) { z-index: 4; --pos-top: 4.8rem; }
+  .lnc-gitem:first-child { transform: translateY(calc(8 * var(--hr))); }
+  .lnc-gallery.lnc-in .lnc-gitem { opacity: 1; transform: translate(-50%, var(--pos-top)); transition: all 0.8s cubic-bezier(0.215, 0.61, 0.355, 1); }
+  .lnc-gallery.lnc-in .lnc-gitem:first-child { transform: none; }
+  .lnc-gallery.lnc-in .lnc-gitem:nth-child(1) { transition-delay: 0.5s; }
+  .lnc-gallery.lnc-in .lnc-gitem:nth-child(2) { transition-delay: 1s; }
+  .lnc-gallery.lnc-in .lnc-gitem:nth-child(3) { transition-delay: 1.5s; }
+  .lnc-gallery.lnc-in .lnc-gitem:nth-child(4) { transition-delay: 2s; }
+  .lnc-gallery.lnc-in .lnc-gitem:nth-child(5) { transition-delay: 2.5s; }
+  .lnc-carta { position: relative; z-index: 10; transform: translateY(calc(5 * var(--hr))); padding: calc(5.2 * var(--hr)) 0 calc(5.8 * var(--hr)); transition: all 1.2s cubic-bezier(0.215, 0.61, 0.355, 1); }
+  .lnc-carta.lnc-in { transform: none; }
+  .lnc-carta-text { padding-left: calc(1.5 * var(--hr)); padding-right: calc(1.5 * var(--hr)); }
+}
+@media only screen and (min-width: 767.98px) and (max-width: 1025px) { .lnc-gitem { width: calc(100% - 15 * var(--hr)); } }
+@media only screen and (max-width: 767.98px) { .lnc-gitem { width: calc(100% - 3 * var(--hr)); } .lnc-carta-text { font-size: calc(2 * var(--hr)); } }
+@media (prefers-reduced-motion: reduce) { .lnc-gallery .lnc-gitem, .lnc-carta { transition: none !important; } }
+
+/* ============================================================ 5. full-screen menu: seven entries */
+/* The design system's menu panel is built for six rows of 16.667% each; this page lists seven. */
+@media only screen and (min-width: 1025.1px) {
+  body .lnc-menu--wrapper .lnc-menu--list li { height: 14.2857143%; }
+}
+
+/* ============================================================ 6. Tradição on ivory */
+/* The section was green with ivory text; it is ivory now, so the text takes the page's green. The page's own
+   classes (text-marfim, text-marfim/85 ...) are left in the HTML and overridden here. */
+#tradicao { background-color: #fffff0; color: #203c24; }
+#tradicao [class~="text-marfim/85"] { color: rgba(32, 60, 36, 0.85); }
+#tradicao [class~="text-marfim/70"] { color: rgba(32, 60, 36, 0.7); }
+#tradicao [class~="text-marfim/40"] { color: rgba(32, 60, 36, 0.4); }

@@ -2,9 +2,9 @@ import type { Contact } from "../_lib/api";
 import { ErrorNote, primaryButton } from "./ui";
 
 const field =
-  "mt-2 w-full border-b border-verde/30 bg-transparent pb-2 font-sans text-base text-verde transition-colors placeholder:text-verde/35 focus:border-verde focus:outline-none";
+  "mt-2 w-full border-b border-verde/30 bg-transparent pb-1 font-script text-3xl text-verde transition-colors placeholder:text-verde/35 focus:border-verde focus:outline-none";
 const fieldLabel =
-  "font-nav text-xs font-semibold uppercase tracking-[0.28em] text-verde/55";
+  "font-nav text-xs uppercase tracking-[0.28em] text-verde/55";
 
 /** Everything that isn't a digit is punctuation the mask puts back itself. */
 function onlyDigits(value: string) {
@@ -130,7 +130,7 @@ export default function ContactStep({
             <path d="M32 15H3.41l8.29-8.29-1.41-1.42-10 10a1 1 0 0 0 0 1.41l10 10 1.41-1.41L3.41 17H32z" />
           </svg>
         </button>
-        <p className="font-nav text-xs font-semibold uppercase tracking-[0.22em] text-verde/70">
+        <p className="font-nav text-xs uppercase tracking-[0.22em] text-verde/70">
           {summary}
         </p>
       </div>
